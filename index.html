@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PHS 101 - Physics CBT Exam</title>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+      script.async = true;
+      document.head.appendChild(script);
+    });
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a7bb7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0e7ff;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.98);
+      color: #1e3c72;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 30px;
+      width: 95%;
+      max-width: 800px;
+      text-align: center;
+      position: relative;
+      min-height: 700px;
+    }
+
+    h1 { color: #1e3c72; font-size: 2.4rem; margin-bottom: 10px; }
+    .subtitle { color: #2a5298; font-size: 1.1rem; margin-bottom: 20px; }
+
+    .progress-bar {
+      height: 8px;
+      background: #e0e7ff;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .progress-fill { height: 100%; background: #4a7bb7; width: 0%; transition: width 0.4s; }
+
+    .footer {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #5f7a8c;
+    }
+    .footer strong { color: #1e3c72; }
+
+    #start-screen input {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: 2px solid #4a7bb7;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    #start-screen input:focus { border-color: #1e3c72; outline: none; }
+
+    .btn {
+      background: #1e3c72;
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 10px;
+    }
+    .btn:hover { background: #142850; transform: translateY(-2px); }
+
+    .timer {
+      font-size: 2.6rem;
+      font-weight: bold;
+      padding: 10px 30px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 10px 0;
+      background: #fff5f5;
+      color: #c0392b;
+    }
+    .timer.yellow { background: #fff9c4; color: #f39c12; }
+    .timer.red { background: #ffebee; color: #c0392b; animation: blink 1s infinite alternate; }
+    @keyframes blink { from { opacity: 1; } to { opacity: 0.7; } }
+
+    .question-num { font-size: 1.4rem; font-weight: 600; color: #1e3c72; margin: 10px 0; }
+
+    .question { font-size: 1.35rem; line-height: 1.55; margin: 20px 0; color: #1e3c72; }
+
+    .options { display: flex; flex-direction: column; gap: 14px; margin: 25px 0; }
+    .option {
+      background: #f0f5ff;
+      border: 2px solid #c2d9ff;
+      padding: 18px 22px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: all 0.25s;
+    }
+    .option:hover { background: #e0edff; border-color: #4a7bb7; }
+    .option.selected { background: #1e3c72; color: white; border-color: #142850; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin: 20px 0; }
+
+    #result { display: none; }
+    .score { font-size: 3.8rem; font-weight: 700; margin: 25px 0; }
+    .good { color: #27ae60; }
+    .average { color: #f39c12; }
+    .poor { color: #e74c3c; }
+
+    .result-actions button { margin: 15px; }
+
+    #corrections { display: none; margin-top: 30px; text-align: left; max-height: 500px; overflow-y: auto; padding: 20px; background: #f8fbff; border-radius: 16px; }
+    .corr-question { margin: 25px 0; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+    .corr-question strong { color: #1e3c72; }
+    .corr-option.correct { background: #d5f5e3; border-color: #27ae60; font-weight: bold; }
+    .corr-option.wrong { background: #fadbd8; border-color: #e74c3c; font-weight: bold; }
+    .corr-option.unanswered { opacity: 0.6; border-style: dashed; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="start-screen">
+    <h1>PHS 101 CBT EXAM</h1>
+    <p class="subtitle">Physics</p>
+    <p style="font-size:1.2rem; margin:15px 0;">50 Questions • 15 Minutes</p>
+    <input type="text" id="candidateName" placeholder="Enter your Full Name" required autofocus />
+    <button class="btn" id="startBtn">Start Exam</button>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <div id="quiz-screen" style="display:none;">
+    <div class="timer" id="timer">15:00</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-num" id="qNum"></div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+  <div id="result">
+    <h1>Exam Completed!</h1>
+    <p style="font-size:1.5rem; margin:20px 0;">Candidate: <strong id="resultName"></strong></p>
+    <div class="score" id="scoreText"></div>
+    <p id="message" style="font-size:1.6rem; margin:25px 0;"></p>
+    <p style="font-size:1.3rem;">Time used: <span id="timeUsed"></span></p>
+    <div class="result-actions">
+      <button class="btn" id="viewCorrBtn">View Corrections</button>
+    </div>
+    <div id="corrections"></div>
+    <div class="footer">Built by <strong>VICTOR ARTISTIC DESIGN</strong></div>
+  </div>
+
+</div>
+
+<script>
+// 50 selected questions (best calculation-heavy ones)
+const questions = [{q: "A displacement-time graph is a straight line with positive slope. This indicates", opts: ["(a) constant acceleration", "(b) constant velocity", "(c) increasing acceleration", "(d) zero velocity"], correct: 1},
+  {q: "Two forces of 5 N and 12 N act at right angles to each other. The magnitude of their resultant is", opts: ["(a) 7 N", "(b) 10 N", "(c) 13 N", "(d) 17 N"], correct: 2},
+  {q: "A particle moves with position vector \\(\\mathbf{r} = (4t^{2} \\mathbf{i} + 3t \\mathbf{j} – 2\\mathbf{k})\\) m. Its velocity at t = 1 s is", opts: ["(a) 8 \\mathbf{i} + 3 \\mathbf{j} m/s", "(b) 4 \\mathbf{i} + 3 \\mathbf{j} m/s", "(c) 8 \\mathbf{i} + 3 \\mathbf{j} – 2 \\mathbf{k} m/s", "(d) 16 \\mathbf{i} + 3 \\mathbf{j} m/s"], correct: 0},
+  {q: "The gravitational force between two masses is 36 N when separated by 2 m. If the distance is halved and one mass doubled, the new force is", opts: ["(a) 72 N", "(b) 144 N", "(c) 288 N", "(d) 576 N"], correct: 2},
+  {q: "A body of mass 5 kg falls freely from rest. After 4 s, its kinetic energy is (g = 10 m/s²)", opts: ["(a) 2000 J", "(b) 4000 J", "(c) 8000 J", "(d) 16000 J"], correct: 1},
+  {q: "Escape velocity from the surface of a planet of radius R and mean density ρ is", opts: ["(a) \\(\\sqrt{\\frac{8\\pi G \\rho R^{2}}{3}}\\)", "(b) \\(\\sqrt{\\frac{2GM}{R}}\\)", "(c) \\(\\sqrt{\\frac{GM}{R^{2}}}\\)", "(d) \\(\\sqrt{\\frac{4\\pi G \\rho R}{3}}\\)"], correct: 0},
+  {q: "A vector \\(\\mathbf{A} = 6 \\mathbf{i} – 8 \\mathbf{j}\\). Its magnitude is", opts: ["(a) 2", "(b) 10", "(c) 14", "(d) 48"], correct: 1},
+  {q: "A projectile is launched at 30° to the horizontal with speed u. Maximum height reached is", opts: ["(a) \\(\\frac{u^{2} \\sin^{2}30^{\\circ}}{2g}\\)", "(b) \\(\\frac{u^{2} \\sin30^{\\circ}}{g}\\)", "(c) \\(\\frac{u^{2}}{2g}\\)", "(d) \\(\\frac{u^{2}}{4g}\\)", "(a"], correct: 0},
+  {q: "A uniform metre rule is pivoted at the 40 cm mark and balanced by a 50 g mass at the 10 cm mark. The mass of the rule is", opts: ["(a) 60 g", "(b) 80 g", "(c) 100 g", "(d) 120 g"], correct: 2},
+  {q: "A car of mass 800 kg travelling at 20 m/s is brought to rest over 50 m. The braking force is", opts: ["(a) 1600 N", "(b) 3200 N", "(c) 4000 N", "(d) 8000 N"], correct: 1},
+  {q: "The component of a 10 N force at 60° to the x-axis along the x-axis is", opts: ["(a) 5 N", "(b) 5\\(\\sqrt{3}\\) N", "(c) 10 N", "(d) 8.66 N"], correct: 0},
+  {q: "A body is projected horizontally from a height h with speed v. Time to reach ground is", opts: ["(a) \\(\\sqrt{\\frac{2h}{g}}\\)", "(b) \\(\\sqrt{\\frac{h}{g}}\\)", "(c) \\(\\sqrt{\\frac{2v}{g}}\\)", "(d) v/g"], correct: 0},
+  {q: "A ball of mass 0.2 kg moving at 15 m/s rebounds at 10 m/s after hitting a wall. The impulse is", opts: ["(a) 1 Ns", "(b) 3 Ns", "(c) 5 Ns", "(d) 10 Ns"], correct: 2},
+  {q: "A stone is thrown vertically upwards with 20 m/s (g = 10 m/s²). Maximum height reached is", opts: ["(a) 10 m", "(b) 20 m", "(c) 40 m", "(d) 200 m"], correct: 1},
+  {q: "A particle’s acceleration a = 6t i + 4 j m/s². Velocity at t = 2 s if initially at rest is", opts: ["(a) 12 i + 8 j", "(b) 24 i + 8 j", "(c) 12 i + 4 j", "(d) 6 i + 8 j"], correct: 0},
+  {q: "A 4 kg trolley moving at 3 m/s collides elastically with a stationary 4 kg trolley. Velocities after collision are", opts: ["(a) 0 and 3 m/s", "(b) 3 and 0 m/s", "(c) 1.5 and 1.5 m/s", "(d) 3 and 3 m/s"], correct: 0},
+  {q: "A force F = (6t i + 4 j) N acts on a 2 kg particle initially at rest. Displacement at t = 3 s is", opts: ["(a) 27 i + 18 j m", "(b) 54 i + 18 j m", "(c) 27 i + 36 j m", "(d) 81 i + 18 j m"], correct: 0},
+  {q: "A body weighs 72 N on Earth’s surface. At height R above surface, weight is", opts: ["(a) 72 N", "(b) 36 N", "(c) 18 N", "(d) 32 N"], correct: 3},
+  {q: "A lift ascending with acceleration a = 2 m/s². Apparent weight of 50 kg man (g = 10 m/s²) is", opts: ["(a) 400 N", "(b) 500 N", "(c) 600 N", "(d) 1000 N"], correct: 2},
+  {q: "Vector differentiation: if r = t² i + t³ j, acceleration at t = 1 s is", opts: ["(a) 2 i + 6 j", "(b) 2 i + 3 j", "(c) i + 6 j", "(d) 4 i + 6 j"], correct: 0},
+  {q: "A 100 g mass at end of string 1 m long whirled in vertical circle. Minimum speed at top for complete circle (g = 10 m/s²) is", opts: ["(a) 5 m/s", "(b) \\(\\sqrt{50}\\) m/s", "(c) 10 m/s", "(d) \\(\\sqrt{10}\\) m/s"], correct: 1},
+  {q: "The position vector of a particle is r = (6t i – 4t² j) m. Its velocity at t = 2 s is", opts: ["(a) 6 i – 16 j m/s", "(b) 6 i + 16 j m/s", "(c) 12 i – 16 j m/s", "(d) 12 i – 32 j m/s"], correct: 0},
+  {q: "Gravitational force between two masses m₁ and m₂ separated by r is GMm₁m₂/r². If both masses are doubled and distance halved, the new force is", opts: ["(a) 4 times", "(b) 8 times", "(c) 16 times", "(d) 32 times"], correct: 3},
+  {q: "A projectile is launched with speed 50 m/s at 60° to horizontal. Time to reach maximum height (g=10 m/s²) is", opts: ["(a) 2.5 s", "(b) 4.33 s", "(c) 5 s", "(d) 8.66 s"], correct: 1},
+  {q: "Escape velocity from a planet of radius R and mass M is", opts: ["(a) \\(\\sqrt{\\frac{GM}{R}}\\)", "(b) \\(\\sqrt{\\frac{2GM}{R}}\\)", "(c) \\(\\sqrt{\\frac{GM}{R^2}}\\)", "(d) \\(\\sqrt{\\frac{2GM}{R^2}}\\)"], correct: 1},
+  {q: "A force of 20 N acts at 30° to the horizontal. Its vertical component is", opts: ["(a) 10 N", "(b) 10\\(\\sqrt{3}\\) N", "(c) 20 N", "(d) 20\\(\\sqrt{3}\\) N"], correct: 0},
+  {q: "A body of mass 4 kg is acted upon by forces 3 i + 4 j N and –i + 2 j N. Net acceleration is", opts: ["(a) i + 1.5 j m/s²", "(b) 0.5 i + 1.5 j m/s²", "(c) 2 i + 6 j m/s²", "(d) 0.5 i + 6 j m/s²"], correct: 1},
+  {q: "A uniform rod of length L and mass M is pivoted at one end. Moment of inertia about pivot is", opts: ["(a) ML²/3", "(b) ML²/12", "(c) ML²/2", "(d) ML²/6"], correct: 0},
+  {q: "A particle moves with constant acceleration a = 5 i + 3 j m/s² from rest. Displacement after 4 s is", opts: ["(a) 40 i + 24 j m", "(b) 20 i + 12 j m", "(c) 80 i + 48 j m", "(d) 10 i + 6 j m"], correct: 0},
+  {q: "A force 15 N at 53° to x-axis. x-component is", opts: ["(a) 9 N", "(b) 12 N", "(c) 15 N", "(d) 20 N"], correct: 1},
+  {q: "A trolley 5 kg at 4 m/s collides inelastically with 5 kg at rest, sticking together. Final speed", opts: ["(a) 2 m/s", "(b) 4 m/s", "(c) 0", "(d) 8 m/s"], correct: 0},
+  {q: "A body weighs mg on surface. At depth d = R/2 inside Earth (uniform density), weight is", opts: ["(a) mg/2", "(b) mg", "(c) (3/4)mg", "(d) (1/2)mg"], correct: 3},
+  {q: "A force F = (3t² i + 4 j) N on 2 kg mass. Velocity at t=3 s from rest", opts: ["(a) (9 i + 6 j) m/s", "(b) (27 i + 6 j) m/s", "(c) (9 i + 12 j) m/s", "(d) (3 i + 6 j) m/s"], correct: 0},
+  {q: "Two masses m and 2m connected by string over pulley. Acceleration of system (ignore friction) is", opts: ["(a) g/3 downward for 2m", "(b) g/2", "(c) g", "(d) 2g/3"], correct: 0},
+  {q: "A body falls from height h. Speed just before impact is", opts: ["(a) \\(\\sqrt{gh}\\)", "(b) \\(\\sqrt{2gh}\\)", "(c) \\(\\sqrt{g}\\)", "(d) 2gh"], correct: 1},
+  {q: "A lift falling freely. Apparent weight", opts: ["(a) mg", "(b) zero", "(c) >mg", "(d) <mg"], correct: 1},
+  {q: "A body at rest explodes into two equal parts. Centre of mass", opts: ["(a) moves", "(b) remains at rest", "(c) accelerates", "(d) rotates"], correct: 1},
+  {q: "Torque τ = r × F. Magnitude maximum when angle between r and F is", opts: ["(a) 0°", "(b) 90°", "(c) 180°", "(d) 45°"], correct: 1},
+  {q: "A force F = (6t i + 4 j) N acts on a 2 kg particle initially at rest. Displacement at t = 3 s is", opts: ["(a) 27 i + 18 j m", "(b) 54 i + 18 j m", "(c) 27 i + 36 j m", "(d) 81 i + 18 j m"], correct: 0},
+  {q: "A body weighs 72 N on Earth’s surface. At height R above surface, weight is", opts: ["(a) 72 N", "(b) 36 N", "(c) 18 N", "(d) 32 N"], correct: 3},
+  {q: "A lift ascending with acceleration a = 2 m/s². Apparent weight of 50 kg man (g = 10 m/s²) is", opts: ["(a) 400 N", "(b) 500 N", "(c) 600 N", "(d) 1000 N"], correct: 2},
+  {q: "A 100 g mass at end of string 1 m long whirled in vertical circle. Minimum speed at top for complete circle (g = 10 m/s²) is", opts: ["(a) 5 m/s", "(b) \\(\\sqrt{50}\\) m/s", "(c) 10 m/s", "(d) \\(\\sqrt{10}\\) m/s"], correct: 1},
+  {q: "Gravitational force between two masses m₁ and m₂ separated by r is GMm₁m₂/r². If both masses are doubled and distance halved, the new force is", opts: ["(a) 4 times", "(b) 8 times", "(c) 16 times", "(d) 32 times"], correct: 3},
+  {q: "A projectile is launched with speed 50 m/s at 60° to horizontal. Time to reach maximum height (g=10 m/s²) is", opts: ["(a) 2.5 s", "(b) 4.33 s", "(c) 5 s", "(d) 8.66 s"], correct: 1},
+  {q: "A force of 20 N acts at 30° to the horizontal. Its vertical component is", opts: ["(a) 10 N", "(b) 10\\(\\sqrt{3}\\) N", "(c) 20 N", "(d) 20\\(\\sqrt{3}\\) N"], correct: 0},
+  {q: "A body of mass 4 kg is acted upon by forces 3 i + 4 j N and –i + 2 j N. Net acceleration is", opts: ["(a) i + 1.5 j m/s²", "(b) 0.5 i + 1.5 j m/s²", "(c) 2 i + 6 j m/s²", "(d) 0.5 i + 6 j m/s²"], correct: 1},
+  {q: "A uniform rod of length L and mass M is pivoted at one end. Moment of inertia about pivot is", opts: ["(a) ML²/3", "(b) ML²/12", "(c) ML²/2", "(d) ML²/6"], correct: 0},
+  {q: "A particle moves with constant acceleration a = 5 i + 3 j m/s² from rest. Displacement after 4 s is", opts: ["(a) 40 i + 24 j m", "(b) 20 i + 12 j m", "(c) 80 i + 48 j m", "(d) 10 i + 6 j m"], correct: 0},
+  {q: "A force 15 N at 53° to x-axis. x-component is", opts: ["(a) 9 N", "(b) 12 N", "(c) 15 N", "(d) 20 N"], correct: 1},
+  {q: "A trolley 5 kg at 4 m/s collides inelastically with 5 kg at rest, sticking together. Final speed", opts: ["(a) 2 m/s", "(b) 4 m/s", "(c) 0", "(d) 8 m/s"], correct: 0}
+];
+
+// Shuffle order every time
+questions.sort(() => Math.random() - 0.5);
+
+let userAnswers = new Array(questions.length).fill(-1);
+let current = 0;
+let timeLeft = 15 * 60;
+let timerId;
+let candidate = "";
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result");
+const correctionsDiv = document.getElementById("corrections");
+const viewCorrBtn = document.getElementById("viewCorrBtn");
+const timerEl = document.getElementById("timer");
+const progressFill = document.getElementById("progressFill");
+const qNum = document.getElementById("qNum");
+const questionText = document.getElementById("questionText");
+const optionsDiv = document.getElementById("options");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+document.getElementById("startBtn").onclick = () => {
+  candidate = document.getElementById("candidateName").value.trim();
+  if (!candidate) {
+    alert("Please enter your full name to start the exam!");
+    return;
+  }
+  startScreen.style.display = "none";
+  quizScreen.style.display = "block";
+  startTimer();
+  loadQuestion();
+};
+
+function startTimer() {
+  timerId = setInterval(() => {
+    timeLeft--;
+    const min = Math.floor(timeLeft / 60);
+    const sec = timeLeft % 60;
+    timerEl.textContent = `${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+    timerEl.classList.remove("yellow", "red");
+    if (timeLeft <= 120) timerEl.classList.add("red");
+    else if (timeLeft <= 300) timerEl.classList.add("yellow");
+
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  qNum.textContent = `Question ${current + 1} of ${questions.length}`;
+  questionText.innerHTML = q.q;
+  optionsDiv.innerHTML = "";
+
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerHTML = opt;
+    if (userAnswers[current] === i) div.classList.add("selected");
+    div.onclick = () => {
+      userAnswers[current] = i;
+      optionsDiv.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      div.classList.add("selected");
+    };
+    optionsDiv.appendChild(div);
+  });
+
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === questions.length - 1 ? "Submit Exam" : "Next →";
+
+  const progress = ((current + 1) / questions.length) * 100;
+  progressFill.style.width = progress + "%";
+
+  if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
+    MathJax.typesetPromise([questionText, optionsDiv]).catch(() => {});
+  }
+}
+
+prevBtn.onclick = () => { if (current > 0) { current--; loadQuestion(); } };
+
+nextBtn.onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    const unanswered = userAnswers.filter(a => a === -1).length;
+    if (unanswered > 0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+    submitExam();
+  }
+};
+
+function submitExam() {
+  clearInterval(timerId);
+  quizScreen.style.display = "none";
+  resultScreen.style.display = "block";
+
+  let score = 0;
+  userAnswers.forEach((ans, i) => { if (ans === questions[i].correct) score++; });
+
+  const percent = Math.round((score / questions.length) * 100);
+  const msg = percent >= 70 ? "Outstanding Performance! 🌟" :
+              percent >= 50 ? "Good Job! Keep Practicing 👍" :
+              "More Effort Needed 💪 You Can Do Better!";
+
+  document.getElementById("resultName").textContent = candidate;
+  document.getElementById("scoreText").textContent = `${score} / ${questions.length} (${percent}%)`;
+  document.getElementById("scoreText").className = "score " + (percent >= 70 ? "good" : percent >= 50 ? "average" : "poor");
+  document.getElementById("message").textContent = msg;
+
+  const usedMin = Math.floor((900 - timeLeft) / 60);
+  const usedSec = (900 - timeLeft) % 60;
+  document.getElementById("timeUsed").textContent = `${usedMin} min ${usedSec} sec`;
+
+  viewCorrBtn.onclick = () => {
+    if (correctionsDiv.style.display === "block") {
+      correctionsDiv.style.display = "none";
+      viewCorrBtn.textContent = "View Corrections";
+    } else {
+      correctionsDiv.style.display = "block";
+      viewCorrBtn.textContent = "Hide Corrections";
+      showCorrections();
+    }
+  };
+}
+
+function showCorrections() {
+  correctionsDiv.innerHTML = "<h2 style='text-align:center; color:#1e3c72; margin-bottom:20px;'>Detailed Corrections</h2>";
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "corr-question";
+    div.innerHTML = `<strong>Question ${i + 1}:</strong> ${q.q}`;
+    
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "options";
+    q.opts.forEach((opt, j) => {
+      const optDiv = document.createElement("div");
+      optDiv.className = "option corr-option";
+      optDiv.innerHTML = opt;
+      if (j === q.correct) optDiv.classList.add("correct");
+      if (userAnswers[i] === j && j !== q.correct) optDiv.classList.add("wrong");
+      if (userAnswers[i] === -1) optDiv.classList.add("unanswered");
+      optsDiv.appendChild(optDiv);
+    });
+
+    const status = userAnswers[i] === q.correct ? "<span style='color:#27ae60;font-weight:bold;'>Correct! ✅</span>" :
+                   userAnswers[i] === -1 ? "<span style='color:#7f8c8d;'>Unanswered</span>" :
+                   `<span style='color:#e74c3c;font-weight:bold;'>Incorrect ❌</span> (Correct: ${q.opts[q.correct]})`;
+    div.innerHTML += `<p style='margin-top:12px;'>${status}</p>`;
+    div.appendChild(optsDiv);
+    correctionsDiv.appendChild(div);
+  });
+  if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
+    MathJax.typesetPromise([correctionsDiv]).catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
